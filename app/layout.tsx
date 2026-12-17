@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { ColorModeScript } from '@chakra-ui/react'
 
 import { Providers } from './providers'
@@ -61,6 +61,7 @@ export default async function RootLayout({
 }) {
   const cookieStore = await cookies()
   const cookieString = cookieStore.toString()
+  const nonce = (await headers()).get('x-nonce') ?? undefined
 
   return (
     <html
@@ -73,7 +74,11 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ColorModeScript initialColorMode="system" type="cookie" />
+        <ColorModeScript
+          initialColorMode="system"
+          type="cookie"
+          nonce={nonce}
+        />
         <Providers cookies={cookieString}>
           <ClientLayout>{children}</ClientLayout>
         </Providers>
